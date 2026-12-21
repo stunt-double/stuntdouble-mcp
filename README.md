@@ -206,7 +206,7 @@ Any client that speaks Streamable HTTP and OAuth can connect to `https://app.stu
 
 ### Cursor
 
-This repository is a [Cursor plugin](https://cursor.com/docs/reference/plugins.md): `.cursor-plugin/plugin.json` and `.cursor-plugin/marketplace.json`, root `mcp.json` (the hosted MCP server), plus the skills in `skills/`, rules in `rules/`, and agents in `agents/`. The plugin `logo` is `assets/logo.png`. Auth is OAuth 2.1 with PKCE; no API keys.
+This repository is a [Cursor plugin](https://cursor.com/docs/reference/plugins.md): `.cursor-plugin/plugin.json` and `.cursor-plugin/marketplace.json`, root `mcp.json` (the hosted MCP server), plus the skills in `skills/`, rules in `rules/`, and agents in `agents/`. The plugin `logo` is `assets/logo.png`. The plugin signs in with OAuth 2.1 and PKCE. Workspace API keys are for unattended callers, not for this plugin.
 
 **Install as a plugin (recommended):** once published, install **Stunt Double** from the [Cursor marketplace](https://cursor.com/marketplace). For a team marketplace or local clone, add this repo as a marketplace and install the `stuntdouble` plugin; Cursor discovers the MCP server, skills, rules and agents from the default folders.
 
@@ -284,7 +284,9 @@ See [pricing](https://www.stuntdouble.io/pricing) for the cloud plans. The local
 
 ## Authentication
 
-Authentication is handled automatically via OAuth 2.1 with PKCE. The first time your AI client connects, a browser window will open for you to sign in and authorise access to your Stunt Double account. No API keys or tokens required.
+Interactive clients sign in with OAuth 2.1 and PKCE. The first time your AI client connects, a browser window opens for you to sign in and authorise access to your Stunt Double account.
+
+A caller with nobody present, such as a deploy pipeline or CI job, uses a workspace API key instead. Create one under **Settings > Security > API keys**. The key holds `mcp:read` and `mcp:run`: it can read results and start runs, including `run_checklist` and `launch_interview` with a one-run `url`, and it cannot create or edit. Send `Authorization: Bearer sdk_...` to `https://app.stuntdouble.io/api/mcp`. Full steps: [API keys](https://docs.stuntdouble.io/mcp/api-keys).
 
 For **Cursor**, the OAuth redirect URI is fixed to `cursor://anysphere.cursor-mcp/oauth/callback` ([docs](https://cursor.com/docs/mcp.md)).
 
@@ -553,7 +555,7 @@ Try the server without pointing it at your own product. These public demo apps h
 
 ## Privacy Policy
 
-The server is hosted by Stunt Double and acts as the signed-in user. It reads and writes only the workspaces that user belongs to, within the OAuth scopes they grant (`mcp:read`, `mcp:write`, `mcp:run`). It does not read your conversation with the AI client beyond the arguments passed to each tool call, and it does not access the client's memory, chat history or files.
+The server is hosted by Stunt Double and acts as the signed-in user, or as the owner or admin who created a workspace API key. It reads and writes only the workspaces that credential can reach, within the granted scopes (`mcp:read`, `mcp:write`, `mcp:run`). A workspace API key is fixed at `mcp:read` and `mcp:run`. It does not read your conversation with the AI client beyond the arguments passed to each tool call, and it does not access the client's memory, chat history or files.
 
 Data created through the server (projects, actors, checklists, runs, interviews, feedback) is stored in your Stunt Double workspace and handled under the [Stunt Double Privacy Policy](https://www.stuntdouble.io/privacy), which covers collection, use, storage, sub-processors, retention and your rights. Revoke a connection at any time by disconnecting it in your AI client.
 
